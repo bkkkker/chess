@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>chessTest</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- GSAP ScrollTrigger 插件 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- GSAP TextPlugin 插件 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+    <!-- Particles.js 粒子效果库 -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <!-- Anime.js 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <!-- Loading系统 -->
+    <script src="loading.js"></script>
+</head>
+<body>
+    <!-- Loading界面 -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <div class="logo-icon">♟️</div>
+                <div class="logo-text">chessTest</div>
+            </div>
+            <div class="loading-progress-container">
+                <div class="loading-progress-bar">
+                    <div class="loading-progress-fill" id="loadingProgressFill"></div>
+                </div>
+                <div class="loading-progress-text" id="loadingProgressText">0%</div>
+            </div>
+            <div class="loading-tips" id="loadingTips">正在加载资源...</div>
+        </div>
+    </div>
+
+    <!-- 主菜单 -->
+    <div id="mainMenu" class="main-menu" style="display: none;">
+        <div class="menu-sidebar">
+            <button id="cardPackBtn" class="sidebar-btn" title="抽取卡包">
+                <span class="sidebar-icon">🎁</span>
+                <span class="sidebar-label">抽取卡包</span>
+            </button>
+            <button id="configBtn" class="sidebar-btn" title="棋子配置">
+                <span class="sidebar-icon">♟️</span>
+                <span class="sidebar-label">棋子配置</span>
+            </button>
+        </div>
+        <div class="menu-container">
+            <h1 class="menu-title">chessTest</h1>
+            <div class="menu-buttons">
+                <button id="singlePlayerBtn" class="menu-btn">单人游戏</button>
+                <button id="twoPlayerBtn" class="menu-btn">双人游戏</button>
+            </div>
+            <div class="menu-info">
+                <p>选择游戏模式开始对局</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gameContainer" class="container" style="display: none;">
+        <div class="game-header">
+            <h1>chessTest</h1>
+            <div class="game-info">
+                <div class="current-player">
+                    <span>当前玩家：</span>
+                    <span id="currentPlayer">红方</span>
+                </div>
+                <div class="game-mode-info">
+                    <span id="gameModeText">双人游戏</span>
+                </div>
+                <button id="backToMenuBtn" class="btn btn-secondary">返回菜单</button>
+                <button id="resetBtn" class="btn">重新开始</button>
+            </div>
+        </div>
+        
+        <div class="game-board-wrapper">
+            <!-- 棋盘区域 -->
+            <div class="game-board-container">
+                <div id="gameBoard" class="game-board">
+                    <!-- 楚河汉界显示在第五列（中间列） -->
+                    <div class="river-label river-left">楚河</div>
+                    <div class="river-label river-right">汉界</div>
+                </div>
+            </div>
+
+            <!-- 右侧技能面板 -->
+            <div class="skill-sidebar">
+                <div class="skill-sidebar-title">技能</div>
+                <div id="pieceSkillPanel" class="piece-skill-panel">
+                    <!-- 技能按钮会动态生成 -->
+                    <div id="skillHint" class="skill-hint">选择一个棋子查看其技能</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-status">
+            <div id="statusMessage" class="status-message"></div>
+        </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div id="gameOverModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>游戏结束</h2>
+            </div>
+            <div class="modal-body">
+                <div id="winnerText" class="winner-text"></div>
+                <div class="modal-buttons">
+                    <button id="restartGameBtn" class="btn">再来一局</button>
+                    <button id="backToMenuModalBtn" class="btn btn-secondary">返回菜单</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 卡包抽取界面 -->
+    <div id="cardPackContainer" class="card-pack-container" style="display: none;">
+        <div class="card-pack-content">
+            <div class="card-pack-header">
+                <h2>卡包抽取</h2>
+                <button id="closeCardPackBtn" class="close-btn">×</button>
+            </div>
+            <div class="card-pack-body">
+                <!-- 左侧分类栏 -->
+                <div class="card-pack-sidebar">
+                    <div class="pack-category-tabs" id="categoryTabs">
+                        <!-- 分类标签会动态生成 -->
+                    </div>
+                    <div class="pack-info-panel">
+                        <div class="pack-info-title">当前卡包</div>
+                        <div class="pack-info-content">
+                            <div class="pack-name" id="packName">界限突破卡包</div>
+                            <div class="pack-desc" id="packDesc">抽取界限突破版本的棋子，获得全新技能！</div>
+                            <div class="pack-progress">
+                                <div class="progress-label">收集进度</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span id="collectedCount">0</span>/<span id="totalCount">7</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧抽奖区域 -->
+                <div class="card-draw-area">
+                    <div class="draw-container">
+                        <!-- 卡片展示区域 -->
+                        <div class="cards-display" id="cardsDisplay">
+                            <!-- 卡片会动态生成 -->
+                        </div>
+                        
+                        <!-- 抽奖按钮 -->
+                        <div class="draw-button-container">
+                            <button id="drawCardBtn" class="btn btn-draw">
+                                <span class="draw-btn-icon">🎁</span>
+                                <span class="draw-btn-text">抽取卡包</span>
+                            </button>
+                            <div class="draw-disabled-tip" id="drawDisabledTip" style="display: none;">
+                                该卡包暂未开放
+                            </div>
+                        </div>
+                        
+                        <!-- 已收集卡片展示 -->
+                        <div class="collected-cards" id="collectedCards">
+                            <div class="collected-title">已收集</div>
+                            <div class="collected-list" id="collectedList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 抽奖结果弹窗 -->
+    <div id="cardResultModal" class="modal" style="display: none;">
+        <div class="modal-content card-result-content">
+            <div class="modal-header">
+                <h2>获得新棋子！</h2>
+            </div>
+            <div class="modal-body">
+                <div id="cardResultText" class="card-result-text"></div>
+                <div class="modal-buttons">
+                    <button id="closeCardResultBtn" class="btn">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置界面 -->
+    <div id="configContainer" class="config-container" style="display: none;">
+        <div class="config-content">
+            <div class="config-header">
+                <h2>棋子配置</h2>
+                <button id="closeConfigBtn" class="close-btn">×</button>
+            </div>
+            <div class="config-body">
+                <div class="config-tabs">
+                    <button class="config-tab active" data-tab="red">红方配置</button>
+                    <button class="config-tab" data-tab="black" disabled>黑方配置（暂未开放）</button>
+                </div>
+                <div id="configRedPanel" class="config-panel active">
+                    <!-- 上方：版本选择区域 -->
+                    <div class="config-versions-area" id="configVersionsArea">
+                        <div class="config-versions-title">选择版本</div>
+                        <div class="config-versions-list" id="configVersionsList">
+                            <!-- 版本列表会动态生成 -->
+                        </div>
+                    </div>
+                    <!-- 下方：所有象棋图标 -->
+                    <div class="config-pieces-bar">
+                        <div class="config-pieces-scroll" id="configPiecesBar">
+                            <!-- 象棋图标会动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                <div id="configBlackPanel" class="config-panel">
+                    <div class="config-pieces-list" id="blackPiecesConfig">
+                        <!-- 黑方棋子配置会动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="pieces.js"></script>
+    <script src="cardPack.js"></script>
+    <script src="config.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
